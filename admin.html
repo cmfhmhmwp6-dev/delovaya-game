@@ -1,1 +1,120 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Деловая — Админка</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;padding:20px;background:#fff5e9;font-family:Arial,sans-serif;color:#30251f}
+main{max-width:700px;margin:auto}
+h1{text-align:center}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #0000000d}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+button{background:#30251f;color:white;border:0;font-weight:bold}
+.answer{padding:12px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.muted{color:#888;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>💌 Деловая</h1>
+<div class="card" id="login">
+<h2>Вход в админку</h2>
+<input id="email" type="email" placeholder="Твоя почта">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="signIn()">Войти</button>
+<p id="loginError"></p>
+</div>
+
+<div id="panel" class="hidden">
+<div class="card">
+<h2>Ответы Салимы</h2>
+<button onclick="loadAnswers()">Обновить ответы</button>
+<button onclick="signOut()">Выйти</button>
+<p id="status" class="muted"></p>
+</div>
+<div id="answers"></div>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://bsdmouewfjnjfvsfmskx.supabase.co";
+const SUPABASE_KEY="sb_publishable_qGRGFfXL9Ai9fp_8Ypkdaw_uG4b0l0d";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function signIn(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+ if(error){
+  document.getElementById("loginError").textContent=error.message;
+  return;
+ }
+ showPanel();
+}
+
+async function showPanel(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("panel").classList.remove("hidden");
+ await loadAnswers();
+}
+
+async function loadAnswers(){
+ const status=document.getElementById("status");
+ const output=document.getElementById("answers");
+ status.textContent="Загружаю...";
+ const {data,error}=await db.from("game_answer_events")
+  .select("*").order("created_at",{ascending:false});
+ if(error){
+  status.textContent="Ошибка: "+error.message;
+  return;
+ }
+ status.textContent="Всего записей: "+data.length;
+ output.innerHTML="";
+ if(!data.length){
+  output.textContent="Пока ответов нет";
+  return;
+ }
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const date=new Date(item.created_at).toLocaleString("ru-RU");
+  const fields=[
+   ["Вопрос",item.question_text],
+   ["Ответ",item.answer],
+   ["Выбор подарка",item.gift_type],
+   ["Вариант",item.gift_detail],
+   ["Свой вариант",item.custom_gift]
+  ];
+  card.innerHTML="<div class='muted'>"+date+"</div>";
+  fields.forEach(([label,value])=>{
+   if(value){
+    const row=document.createElement("div");
+    row.className="answer";
+    const strong=document.createElement("b");
+    strong.textContent=label+": ";
+    row.appendChild(strong);
+    row.appendChild(document.createTextNode(value));
+    card.appendChild(row);
+   }
+  });
+  output.appendChild(card);
+ });
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) showPanel();
+});
+</script>
+</body>
+</html>
+
