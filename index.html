@@ -202,8 +202,6 @@ const sessionId = localStorage.getItem("delovaya_session") || crypto.randomUUID(
     console.error(e);
     return false;
   }
-
-  return true;
 }
 localStorage.setItem("delovaya_session", sessionId);
 function load(){
