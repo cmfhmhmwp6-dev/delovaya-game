@@ -38,6 +38,9 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .selected .dot{background:#8d79ee;color:white;border-color:#8d79ee}
 textarea{display:block;width:100%;min-height:110px;border:2px solid #eee9e4;border-radius:16px;padding:14px;background:#fffdfa;color:#29253d;font:16px/1.5 Nunito,sans-serif;resize:vertical;outline:none;user-select:text;-webkit-user-select:text;pointer-events:auto}
 textarea:focus{border-color:#8d79ee}
+.reaction{margin-top:16px;padding:13px 15px;border-radius:15px;background:#fff0f4;border:1px solid #ffd4df;color:#6b4050;font-size:14px;line-height:1.5;font-weight:800;animation:pop .25s ease}
+.reaction:before{content:"💬 ";font-size:16px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .nav{display:flex;gap:12px;margin-top:22px}
 .nav button{flex:1}
 .small,.note{font-size:12px;color:#898394;text-align:center;margin-top:15px}
@@ -71,6 +74,7 @@ textarea:focus{border-color:#8d79ee}
 <div class="eyebrow" id="eyebrow"></div>
 <div class="question" id="question"></div>
 <div id="answerArea"></div>
+<div id="reaction" class="reaction hidden"></div>
 </div>
 <div class="nav">
 <button class="btn secondary" id="backBtn" onclick="back()">← Назад</button>
@@ -85,7 +89,7 @@ textarea:focus{border-color:#8d79ee}
 <div class="card">
 <div class="eyebrow">НЕБОЛЬШОЙ СЮРПРИЗ</div>
 <div class="question">Какой сюрприз тебе больше по душе? 👀</div>
-<p>Тут нет неправильного ответа. Но определиться всё-таки придётся 😂</p>
+<p>Я уже знаю, что ты любишь сладкое, но всё же дам тебе выбор 😄</p>
 <div class="gift-grid">
 <button class="gift-option" onclick="chooseGift('Цветы 🌷')"><div class="gift-emoji">💐</div>Цветы 🌷</button>
 <button class="gift-option" onclick="chooseGift('Что-нибудь вкусное 🍔')"><div class="gift-emoji">🍔</div>Что-нибудь вкусное 🍔</button>
@@ -184,6 +188,110 @@ function show(id){
 $(id).classList.remove("hidden");
 }
 function startGame(){load();current=0;show("game");render()}
+
+function getReaction(index,answer){
+if(!answer)return "";
+
+if(index===4){
+if(answer==="Кавказская музыка"){
+return "Так и знал, что Къарачай-Малкъар зырла слушаешь, куда без них 😂";
+}
+if(answer==="Всё подряд, по настроению"){
+return "Всё подряд? Ладно, главное, чтобы Къарачай-Малкъар зырла тоже иногда звучали 😂";
+}
+return "Я думал ты любишь Къарачай-Малкъар зырла 😂";
+}
+
+const reactions={
+0:{
+"Живу ночью 🌙":"Понятно, значит, ночью у нас самая активная жизнь 😂",
+"Утром я уже на ногах ☀️":"Вот это дисциплина, мне бы такую 😂",
+"Мой режим — отдельная научная проблема 😂":"Кажется, мы нашли человека с особым часовым поясом 😂"
+},
+1:{
+"Дома, никуда не выходить 🏠":"Иногда лучший план — вообще никаких планов 😄",
+"Гулять и куда-нибудь сходить 🚶‍♀️":"Главное, чтобы компания подходящая была 😉",
+"Спонтанно уехать куда-нибудь ✈️":"Так, с тобой надо быть готовым ко всему 😂",
+"Зависит от настроения 🤷‍♀️":"Универсальный ответ, тут не поспоришь 😄"
+},
+2:{
+"Глупые люди":"Тут даже комментировать нечего, понимаю 😂",
+"Навязчивость":"Принято, личное пространство уважаем 😄",
+"Опоздания":"Значит, опаздывать к тебе лучше не надо 😂",
+"Когда меня не понимают":"Вот это действительно неприятно, согласен."
+},
+3:"О, пошла знакомиться с самой собой поближе 😄",
+5:"Интересно, запомнил. Теперь буду знать твои музыкальные предпочтения 👀",
+6:"Так, эту песню теперь придётся проверить 😂",
+7:{
+"Комедию 😂":"Значит, посмеяться вечером — святое 😂",
+"Ужасы 👻":"Так, а потом спокойно спишь? 😂",
+"Детектив 🔎":"Любишь расследования, записал 👀",
+"Драму 🎭":"Иногда хочется и погрустить под хороший сюжет 😄",
+"Фантастику 🚀":"Полетели за пределы реальности 🚀",
+"Вообще не люблю фильмы":"Вот это неожиданный поворот 😂"
+},
+8:{
+"Пересматривать любимое":"Проверенное временем — это понятно 😄",
+"Искать что-то новое":"Значит, список рекомендаций тебе пригодится 😂",
+"Смотреть то, что посоветуют":"Опасный выбор, теперь можно советовать что угодно 😂"
+},
+9:"Так, теперь интересно, кого бы ты выбрала 👀",
+10:{
+"Гулять":"Прогулки — это всегда хороший вариант 😄",
+"Спорт":"Вот это настрой, уважаю 💪",
+"Фильмы и сериалы":"Кажется, с выбором фильма проблем не будет 😂",
+"Готовить":"Так, это уже интереснее. Надеюсь, угощать тоже любишь 😁",
+"Путешествовать":"Похоже, дома тебя долго не удержишь ✈️",
+"Проводить время с близкими":"Это многое говорит о человеке ❤️"
+},
+11:"Если однажды решишься — пусть обязательно получится! 😄",
+12:{
+"Всё должно быть по плану 📋":"Значит, сюрпризы надо согласовывать заранее? 😂",
+"Спонтанность — наше всё 🎲":"С тобой скучно точно не будет 😂",
+"Где-то посередине":"Золотая середина, разумный подход 😄"
+},
+13:{
+"Италия 🇮🇹":"Паста, красивые улочки — звучит убедительно 🇮🇹",
+"Япония 🇯🇵":"Необычный выбор, там точно есть что посмотреть 😄",
+"Мальдивы 🏝️":"Кажется, чемодан уже можно собирать 😂",
+"Турция 🇹🇷":"Хороший вариант, море и отдых — дело хорошее 😄"
+},
+14:{
+"Проверю, что обо мне думают 👀":"Любопытство победило 😂",
+"Попробую заработать 💰":"Предприимчивость даже со сверхспособностями 😂",
+"Лучше бы не знать чужих мыслей":"Иногда правда лучше не знать 😄",
+"Буду пользоваться этим втихаря 🤫":"Главное — не выдать себя случайно 😂"
+},
+15:{
+"Телепортация ⚡":"Практично! Никаких пробок и долгих дорог 😂",
+"Читать мысли 🧠":"Теперь главное — не читать мысли окружающих без спроса 😂",
+"Останавливать время ⏳":"Вот это полезная способность, особенно по утрам 😄",
+"Видеть будущее 🔮":"Тогда подскажи, чем закончится эта игра 😂"
+},
+16:{
+"Чувство юмора":"Без юмора действительно было бы скучно 😄",
+"Искренность":"Это важная вещь, тут я с тобой согласен.",
+"Внимание":"Мелочи иногда говорят больше больших слов ❤️",
+"Уважение":"Без этого вообще никуда.",
+"Понимание без лишних слов":"Вот это отдельный уровень взаимопонимания 😄"
+},
+17:{
+"Прогулка и разговоры":"Хороший вечер, особенно если разговор не заканчивается 😂",
+"Уютный вечер дома":"Уют — это недооценённая вещь 😄",
+"Куда-нибудь выбраться":"Значит, иногда надо устраивать маленькие приключения 😉",
+"Всё зависит от компании":"Похоже, компания решает многое 😁"
+},
+18:"Запомнил. Теперь у меня есть подсказка, как поднять тебе настроение 😄",
+19:"Ого, дошли до самого интересного. Теперь мне тоже любопытно, что спросишь 😂"
+};
+
+const r=reactions[index];
+if(typeof r==="string")return r;
+if(r&&r[answer])return r[answer];
+return "Принято 😄 Продолжаем!";
+}
+
 function render(){
 const q=questions[current];
 $("stageName").textContent="ЭТАП "+(stages.findIndex(s=>s.name===q.stage)+1)+" · "+q.stage.toUpperCase();
@@ -194,6 +302,7 @@ $("question").textContent=q.q;
 $("backBtn").disabled=current===0;
 $("backBtn").style.opacity=current===0?".4":"1";
 $("nextBtn").textContent=current===questions.length-1?"К сюрпризу 🎁":"Далее →";
+
 const old=answers[current]||"";
 let html="";
 if(q.type==="text"){
@@ -207,9 +316,17 @@ html+='<button type="button" class="option '+(selected?"selected":"")+'" data-an
 html+='</div>';
 if(q.custom)html+='<textarea id="customAnswer" style="margin-top:12px;min-height:75px" placeholder="Или напиши свой вариант..."></textarea>';
 }
+
 $("answerArea").innerHTML=html;
-if(q.type==="text")$("textAnswer").value=old;
-if(q.custom&&old.startsWith("Свой вариант: "))$("customAnswer").value=old.slice(14);
+
+if(q.type==="text"){
+$("textAnswer").value=old;
+}else if(q.custom&&old.startsWith("Свой вариант: ")){
+$("customAnswer").value=old.slice(14);
+}
+
+const reactionAnswer=old.startsWith("Свой вариант: ")?old:old;
+showReaction(reactionAnswer);
 
 $("answerArea").querySelectorAll("[data-answer]").forEach(btn=>{
 btn.addEventListener("click",()=>{
@@ -218,30 +335,49 @@ save();
 render();
 });
 });
+
 attachTextSaving();
 }
+
+function showReaction(answer){
+const box=$("reaction");
+const message=getReaction(current,answer);
+if(message){
+box.textContent=message;
+box.classList.remove("hidden");
+}else{
+box.textContent="";
+box.classList.add("hidden");
+}
+}
+
 function attachTextSaving(){
 const text=$("textAnswer"),custom=$("customAnswer");
 if(text)text.addEventListener("input",()=>{
 answers[current]=text.value;
 save();
+showReaction(text.value.trim()?"Так, это уже интересно. Читаю внимательно 😄":"");
 });
 if(custom)custom.addEventListener("input",()=>{
 answers[current]=custom.value.trim()?"Свой вариант: "+custom.value.trim():"";
 save();
+showReaction(custom.value.trim()?"О, свой вариант! Вот это индивидуальный подход 😂":"");
 });
 }
+
 function collect(){
 const text=$("textAnswer"),custom=$("customAnswer");
 if(text){answers[current]=text.value;save()}
 if(custom&&custom.value.trim()){answers[current]="Свой вариант: "+custom.value.trim();save()}
 }
+
 function next(){
 collect();
 if(current<questions.length-1){current++;render()}
 else{show("giftChoice");updateGiftButtons()}
 }
 function back(){collect();if(current>0){current--;render()}}
+
 function updateGiftButtons(){
 document.querySelectorAll("#giftChoice .gift-option").forEach((b,i)=>{
 b.classList.toggle("selected",(i===0&&giftType==="Цветы 🌷")||(i===1&&giftType==="Что-нибудь вкусное 🍔"));
