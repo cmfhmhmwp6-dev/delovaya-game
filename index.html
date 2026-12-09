@@ -202,12 +202,6 @@ const sessionId = localStorage.getItem("delovaya_session") || crypto.randomUUID(
     console.error(e);
     return false;
   }
-}
-
-  if (error) {
-    console.error("Ошибка отправки:", error);
-    return false;
-  }
 
   return true;
 }
