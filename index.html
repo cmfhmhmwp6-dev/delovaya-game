@@ -1,8 +1,8 @@
 
 <!DOCTYPE html>
 <html lang="ru">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#fff5e9">
@@ -171,7 +171,31 @@ const questions=stages.flatMap(s=>s.items.map(q=>({...q,stage:s.name})));
 let answers={},current=0,giftType="",giftDetail="",customGift="";
 const $=id=>document.getElementById(id);
 const KEY="delovaya_answers_v3";
+const SUPABASE_URL = "https://bsdmouewfjnjfvsfmskx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cV7nBNqpfXtlgHhA31YzGw_pJhlBM3O";
 
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const sessionId = localStorage.getItem("delovaya_session") || crypto.randomUUID();
+  async function sendToCloud(data) {
+  const { error } = await db
+    .from("game_answer_events")
+    .insert({
+      session_id: sessionId,
+      ...data
+    });
+
+  if (error) {
+    console.error("Ошибка отправки:", error);
+    return false;
+  }
+
+  return true;
+}
+localStorage.setItem("delovaya_session", sessionId);
 function load(){
 try{
 const d=JSON.parse(localStorage.getItem(KEY)||"{}");
@@ -369,7 +393,19 @@ showReaction(custom.value.trim()?"О, свой вариант! Вот это и�
 function collect(){
 const text=$("textAnswer"),custom=$("customAnswer");
 if(text){answers[current]=text.value;save()}
-if(custom&&custom.value.trim()){answers[current]="Свой вариант: "+custom.value.trim();save()}
+  if(custom&&custom.value.trim()){
+  answers[current]="Свой вариант: "+custom.value.trim();
+  save();
+}
+
+if(answers[current]&&answers[current].trim()){
+  sendToCloud({
+    event_type:"answer",
+    question_index:current,
+    question_text:questions[current].q,
+    answer:answers[current]
+  });
+}
 }
 
 function next(){
@@ -384,7 +420,18 @@ document.querySelectorAll("#giftChoice .gift-option").forEach((b,i)=>{
 b.classList.toggle("selected",(i===0&&giftType==="Цветы 🌷")||(i===1&&giftType==="Что-нибудь вкусное 🍔"));
 });
 }
-function chooseGift(v){giftType=v;giftDetail="";customGift="";save();updateGiftButtons()}
+function chooseGift(v){
+  giftType=v;
+  giftDetail="";
+  customGift="";
+  save();
+  updateGiftButtons();
+
+  sendToCloud({
+    event_type:"gift",
+    gift_type:giftType
+  });
+}
 function giftNext(){
 if(!giftType){alert("Сначала выбери свой сюрприз 😄");return}
 show("giftDetail");renderGiftDetail();
@@ -402,10 +449,23 @@ $("giftCustom").oninput=()=>{customGift=$("giftCustom").value;save()};
 }
 function backToGift(){show("giftChoice");updateGiftButtons()}
 function backToQuestions(){show("game");render()}
-function finishGift(){
-customGift=$("giftCustom").value;
-if(!giftDetail&&!customGift.trim()){alert("Выбери вариант или напиши свой 🙂");return}
-save();show("finish");
+async function finishGift(){
+  customGift=$("giftCustom").value;
+  if(!giftDetail&&!customGift.trim()){
+    alert("Выбери вариант или напиши свой 🙂");
+    return;
+  }
+
+  save();
+
+  await sendToCloud({
+    event_type:"completed",
+    gift_type:giftType,
+    gift_detail:giftDetail,
+    custom_gift:customGift
+  });
+
+  show("finish");
 }
 load();
 </script>
