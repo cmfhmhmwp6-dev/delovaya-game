@@ -181,12 +181,28 @@ const db = window.supabase.createClient(
 
 const sessionId = localStorage.getItem("delovaya_session") || crypto.randomUUID();
   async function sendToCloud(data) {
-  const { error } = await db
-    .from("game_answer_events")
-    .insert({
-      session_id: sessionId,
-      ...data
-    });
+  try {
+    const { error } = await db
+      .from("game_answer_events")
+      .insert({
+        session_id: sessionId,
+        ...data
+      });
+
+    if (error) {
+      alert("Ошибка Supabase: " + error.message);
+      console.error("Ошибка отправки:", error);
+      return false;
+    }
+
+    return true;
+
+  } catch (e) {
+    alert("Ошибка соединения: " + e.message);
+    console.error(e);
+    return false;
+  }
+}
 
   if (error) {
     console.error("Ошибка отправки:", error);
