@@ -1,2 +1,276 @@
-# delovaya-game
-Интерактивная игра Деловая
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#fff5e9">
+<title>Деловая</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#fff5e9;color:#29253d;font-family:Nunito,sans-serif}
+.page{max-width:560px;min-height:100vh;margin:auto;padding:20px 17px 35px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:20px;font-weight:1000}
+.pill{background:white;padding:8px 13px;border-radius:30px;font-size:12px;font-weight:900}
+.hero{text-align:center;margin:auto 0}
+.sticker{width:120px;height:120px;border-radius:35px;background:#ffd66b;display:grid;place-items:center;font-size:65px;margin:0 auto 25px;box-shadow:0 8px 0 #edc45c}
+h1{font-size:46px;line-height:1;margin:0 0 18px;font-weight:1000}
+h2{font-size:26px;line-height:1.2;margin:0 0 18px}
+.intro{font-size:16px;line-height:1.6;color:#625d70;margin:0 auto 25px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{border:0;border-radius:17px;padding:15px 20px;font-weight:1000;background:#29253d;color:white;box-shadow:0 5px 0 #171522}
+.pink{background:#ff7898;box-shadow:0 5px 0 #e65d80}
+.secondary{background:white;color:#29253d;box-shadow:0 5px 0 #e7dece}
+.full{width:100%}
+.hidden{display:none!important}
+.meta{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#777185}
+.progress-wrap{height:9px;background:#eadfce;border-radius:20px;overflow:hidden;margin:12px 0 23px}
+.progress{height:100%;background:linear-gradient(90deg,#ff7898,#8d79ee);transition:width .3s}
+.card{background:white;border-radius:25px;padding:23px 19px;box-shadow:0 7px 0 #eadfce}
+.eyebrow{font-size:12px;letter-spacing:1px;font-weight:1000;color:#9583e9;margin-bottom:12px}
+.question{font-size:24px;line-height:1.25;font-weight:1000;margin-bottom:22px}
+.options{display:grid;gap:11px}
+.option{width:100%;border:2px solid #eee9e4;background:#fffdfa;border-radius:16px;padding:14px;text-align:left;font-weight:800;color:#29253d;display:flex;gap:10px;align-items:center}
+.option.selected{border-color:#8d79ee;background:#f1edff}
+.dot{width:22px;height:22px;flex:none;border:2px solid #d8d1e8;border-radius:8px;display:grid;place-items:center}
+.selected .dot{background:#8d79ee;color:white;border-color:#8d79ee}
+textarea{display:block;width:100%;min-height:110px;border:2px solid #eee9e4;border-radius:16px;padding:14px;background:#fffdfa;color:#29253d;font:16px/1.5 Nunito,sans-serif;resize:vertical;outline:none;user-select:text;-webkit-user-select:text;pointer-events:auto}
+textarea:focus{border-color:#8d79ee}
+.nav{display:flex;gap:12px;margin-top:22px}
+.nav button{flex:1}
+.small,.note{font-size:12px;color:#898394;text-align:center;margin-top:15px}
+.footer{margin-top:auto;padding-top:25px;text-align:center;font-size:11px;color:#aaa1a0}
+.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.gift-option{border:2px solid #eee9e4;border-radius:17px;background:#fffdfa;color:#29253d;font-weight:900;padding:12px 7px}
+.gift-option.selected{border-color:#8d79ee;background:#f1edff}
+.gift-emoji{font-size:38px;margin-bottom:5px}
+.gift-card{background:white;padding:20px;border-radius:22px;margin-top:15px;box-shadow:0 6px 0 #eadfce}
+@media(max-width:380px){h1{font-size:40px}.question{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+<div class="logo">✳ ДЕЛОВАЯ</div>
+<div class="pill">Игра для Салимы</div>
+</header>
+
+<section id="welcome" class="hero">
+<div class="sticker">🎮</div>
+<h1>Деловая</h1>
+<p class="intro">Салима, я тут немного заморочился. Понял, что ты деловая, и решил не мучить тебя однотипными вопросами. Поэтому собрал всё в одну маленькую игру, где можно поугарать, повыбирать всякую ерунду и заодно рассказать немного о себе.<br><br>Правильных ответов здесь нет. Так что расслабляйся и погнали 😄</p>
+<button class="btn pink full" onclick="startGame()">Ну, погнали →</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="meta"><span id="stageName"></span><span id="count"></span></div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<div class="card">
+<div class="eyebrow" id="eyebrow"></div>
+<div class="question" id="question"></div>
+<div id="answerArea"></div>
+</div>
+<div class="nav">
+<button class="btn secondary" id="backBtn" onclick="back()">← Назад</button>
+<button class="btn pink" id="nextBtn" onclick="next()">Далее →</button>
+</div>
+<div class="small">Можно возвращаться и менять ответы.</div>
+</section>
+
+<section id="giftChoice" class="hidden">
+<div class="meta"><span>ФИНАЛЬНЫЙ ВЫБОР</span><span>Сюрприз 🎁</span></div>
+<div class="progress-wrap"><div class="progress" style="width:100%"></div></div>
+<div class="card">
+<div class="eyebrow">НЕБОЛЬШОЙ СЮРПРИЗ</div>
+<div class="question">Какой сюрприз тебе больше по душе? 👀</div>
+<p>Тут нет неправильного ответа. Но определиться всё-таки придётся 😂</p>
+<div class="gift-grid">
+<button class="gift-option" onclick="chooseGift('Цветы 🌷')"><div class="gift-emoji">💐</div>Цветы 🌷</button>
+<button class="gift-option" onclick="chooseGift('Что-нибудь вкусное 🍔')"><div class="gift-emoji">🍔</div>Что-нибудь вкусное 🍔</button>
+</div>
+</div>
+<div class="nav">
+<button class="btn secondary" onclick="backToQuestions()">← Назад</button>
+<button class="btn pink" onclick="giftNext()">Далее →</button>
+</div>
+</section>
+
+<section id="giftDetail" class="hidden">
+<div class="meta"><span>ТВОЙ ВЫБОР</span><span>Сюрприз 🎁</span></div>
+<div class="progress-wrap"><div class="progress" style="width:100%"></div></div>
+<div class="card">
+<div class="eyebrow">ЕЩЁ ОДИН ВОПРОС</div>
+<div class="question" id="detailQuestion"></div>
+<div class="gift-grid" id="detailOptions"></div>
+<textarea id="giftCustom" placeholder="Или напиши свой вариант..." style="margin-top:13px;min-height:75px"></textarea>
+</div>
+<div class="nav">
+<button class="btn secondary" onclick="backToGift()">← Назад</button>
+<button class="btn pink" onclick="finishGift()">Готово ✓</button>
+</div>
+</section>
+
+<section id="finish" class="hero hidden">
+<div class="sticker">🎁</div>
+<h1 style="font-size:36px">Ну что, договорились?</h1>
+<p class="intro">Выбор принят! Теперь буду ждать твой адрес, чтобы сюрприз нашёл свою хозяйку 😉</p>
+<div class="gift-card">
+<div style="font-size:35px">💌</div>
+<strong>И маленькая просьба:</strong>
+<p style="color:#777185">Напиши адрес мне лично, когда тебе будет удобно. Необязательно прямо сейчас 😄</p>
+</div>
+<p class="small">Спасибо, что прошла эту маленькую игру ❤️</p>
+</section>
+<div class="footer">Сделано с небольшим количеством заморочек ✦</div>
+</main>
+
+<script>
+const stages=[
+{name:"Ну и кто ты такая?",items:[
+{q:"Ты больше сова или жаворонок?",o:["Живу ночью 🌙","Утром я уже на ногах ☀️","Мой режим — отдельная научная проблема 😂"]},
+{q:"Идеальный свободный день:",o:["Дома, никуда не выходить 🏠","Гулять и куда-нибудь сходить 🚶‍♀️","Спонтанно уехать куда-нибудь ✈️","Зависит от настроения 🤷‍♀️"]},
+{q:"Что тебя быстрее всего раздражает?",o:["Глупые люди","Навязчивость","Опоздания","Когда меня не понимают"],custom:true},
+{q:"Опиши себя тремя словами.",type:"text",hint:"Три слова, не диссертацию 😄"}
+]},
+{name:"Музыкальный беспредел",items:[
+{q:"Что чаще всего играет в наушниках?",o:["Поп 🎤","Рэп 🎧","R&B","Рок 🤘","Кавказская музыка","Всё подряд, по настроению"]},
+{q:"Есть исполнитель, которого можешь слушать бесконечно?",type:"text",hint:"Имя исполнителя или целый список"},
+{q:"Какую песню включаешь, когда настроение отличное?",type:"text",hint:"Название песни"}
+]},
+{name:"Киношный отдел",items:[
+{q:"Что выберешь на вечер?",o:["Комедию 😂","Ужасы 👻","Детектив 🔎","Драму 🎭","Фантастику 🚀","Вообще не люблю фильмы"]},
+{q:"Что тебе ближе?",o:["Пересматривать любимое","Искать что-то новое","Смотреть то, что посоветуют"]},
+{q:"Если бы ты оказалась персонажем фильма, кем бы хотела быть?",type:"text",hint:"Можно даже выдуманного персонажа"}
+]},
+{name:"Твои увлечения",items:[
+{q:"Чем нравится заниматься в свободное время?",o:["Гулять","Спорт","Фильмы и сериалы","Готовить","Путешествовать","Проводить время с близкими"],custom:true},
+{q:"Что давно хотела попробовать, но пока не получилось?",type:"text",hint:"Любая идея"},
+{q:"Планировать всё заранее или действовать по настроению?",o:["Всё должно быть по плану 📋","Спонтанность — наше всё 🎲","Где-то посередине"]}
+]},
+{name:"Ситуация неоднозначная",items:[
+{q:"Тебе предлагают бесплатно отправиться в любую страну прямо сейчас. Что выбираешь?",o:["Италия 🇮🇹","Япония 🇯🇵","Мальдивы 🏝️","Турция 🇹🇷"],custom:true},
+{q:"Ты проснулась и обнаружила, что умеешь читать мысли. Что первым делом?",o:["Проверю, что обо мне думают 👀","Попробую заработать 💰","Лучше бы не знать чужих мыслей","Буду пользоваться этим втихаря 🤫"]},
+{q:"Тебе предлагают одну суперспособность:",o:["Телепортация ⚡","Читать мысли 🧠","Останавливать время ⏳","Видеть будущее 🔮"]}
+]},
+{name:"Отдел личных вопросов",items:[
+{q:"Что для тебя важнее всего в общении?",o:["Чувство юмора","Искренность","Внимание","Уважение","Понимание без лишних слов"]},
+{q:"Какой вечер тебе ближе?",o:["Прогулка и разговоры","Уютный вечер дома","Куда-нибудь выбраться","Всё зависит от компании"]},
+{q:"Что может заставить тебя улыбнуться даже в плохой день?",type:"text",hint:"Поделись секретом"},
+{q:"И последний вопрос: есть ли что-нибудь, что ты хотела бы спросить у меня?",type:"text",hint:"Спрашивай, не стесняйся"}
+]}
+];
+
+const questions=stages.flatMap(s=>s.items.map(q=>({...q,stage:s.name})));
+let answers={},current=0,giftType="",giftDetail="",customGift="";
+const $=id=>document.getElementById(id);
+const KEY="delovaya_answers_v3";
+
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+answers=d.answers||{};
+giftType=d.giftType||"";
+giftDetail=d.giftDetail||"";
+customGift=d.customGift||"";
+}catch(e){answers={}}
+}
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify({answers,giftType,giftDetail,customGift}))}catch(e){}
+}
+function show(id){
+["welcome","game","giftChoice","giftDetail","finish"].forEach(x=>$(x).classList.add("hidden"));
+$(id).classList.remove("hidden");
+}
+function startGame(){load();current=0;show("game");render()}
+function render(){
+const q=questions[current];
+$("stageName").textContent="ЭТАП "+(stages.findIndex(s=>s.name===q.stage)+1)+" · "+q.stage.toUpperCase();
+$("count").textContent=(current+1)+" / "+questions.length;
+$("progress").style.width=((current+1)/questions.length*100)+"%";
+$("eyebrow").textContent="ВОПРОС "+(current+1);
+$("question").textContent=q.q;
+$("backBtn").disabled=current===0;
+$("backBtn").style.opacity=current===0?".4":"1";
+$("nextBtn").textContent=current===questions.length-1?"К сюрпризу 🎁":"Далее →";
+const old=answers[current]||"";
+let html="";
+if(q.type==="text"){
+html='<textarea id="textAnswer" autocomplete="off" placeholder="'+(q.hint||"Твой ответ...")+'"></textarea>';
+}else{
+html='<div class="options">';
+q.o.forEach(o=>{
+const selected=old===o;
+html+='<button type="button" class="option '+(selected?"selected":"")+'" data-answer="'+encodeURIComponent(o)+'"><span class="dot">'+(selected?"✓":"")+'</span><span>'+o+'</span></button>';
+});
+html+='</div>';
+if(q.custom)html+='<textarea id="customAnswer" style="margin-top:12px;min-height:75px" placeholder="Или напиши свой вариант..."></textarea>';
+}
+$("answerArea").innerHTML=html;
+if(q.type==="text")$("textAnswer").value=old;
+if(q.custom&&old.startsWith("Свой вариант: "))$("customAnswer").value=old.slice(14);
+
+$("answerArea").querySelectorAll("[data-answer]").forEach(btn=>{
+btn.addEventListener("click",()=>{
+answers[current]=decodeURIComponent(btn.dataset.answer);
+save();
+render();
+});
+});
+attachTextSaving();
+}
+function attachTextSaving(){
+const text=$("textAnswer"),custom=$("customAnswer");
+if(text)text.addEventListener("input",()=>{
+answers[current]=text.value;
+save();
+});
+if(custom)custom.addEventListener("input",()=>{
+answers[current]=custom.value.trim()?"Свой вариант: "+custom.value.trim():"";
+save();
+});
+}
+function collect(){
+const text=$("textAnswer"),custom=$("customAnswer");
+if(text){answers[current]=text.value;save()}
+if(custom&&custom.value.trim()){answers[current]="Свой вариант: "+custom.value.trim();save()}
+}
+function next(){
+collect();
+if(current<questions.length-1){current++;render()}
+else{show("giftChoice");updateGiftButtons()}
+}
+function back(){collect();if(current>0){current--;render()}}
+function updateGiftButtons(){
+document.querySelectorAll("#giftChoice .gift-option").forEach((b,i)=>{
+b.classList.toggle("selected",(i===0&&giftType==="Цветы 🌷")||(i===1&&giftType==="Что-нибудь вкусное 🍔"));
+});
+}
+function chooseGift(v){giftType=v;giftDetail="";customGift="";save();updateGiftButtons()}
+function giftNext(){
+if(!giftType){alert("Сначала выбери свой сюрприз 😄");return}
+show("giftDetail");renderGiftDetail();
+}
+function renderGiftDetail(){
+const flowers=giftType==="Цветы 🌷";
+$("detailQuestion").textContent=flowers?"Какие цветы тебе нравятся? 🌷":"А что из вкусного выберем? 🍓";
+const opts=flowers?[["🌹","Розы"],["🌸","Пионы"],["🌷","Тюльпаны"],["🌼","Ромашки"],["💐","Что-нибудь необычное"]]:[["🍔","Бургеры"],["🍣","Суши"],["🍓","Фрукты в шоколаде"],["🍕","Пицца"],["🍟","Фастфуд"],["🍰","Сладкий бокс"]];
+$("detailOptions").innerHTML=opts.map(([emoji,name])=>'<button type="button" class="gift-option '+(giftDetail===name?"selected":"")+'" data-gift="'+name+'"><div class="gift-emoji">'+emoji+'</div>'+name+'</button>').join("");
+$("detailOptions").querySelectorAll("[data-gift]").forEach(b=>b.addEventListener("click",()=>{
+giftDetail=b.dataset.gift;customGift="";save();renderGiftDetail();
+}));
+$("giftCustom").value=customGift;
+$("giftCustom").oninput=()=>{customGift=$("giftCustom").value;save()};
+}
+function backToGift(){show("giftChoice");updateGiftButtons()}
+function backToQuestions(){show("game");render()}
+function finishGift(){
+customGift=$("giftCustom").value;
+if(!giftDetail&&!customGift.trim()){alert("Выбери вариант или напиши свой 🙂");return}
+save();show("finish");
+}
+load();
+</script>
+</body>
+</html>
